@@ -12,6 +12,7 @@ import { config } from './lib/config';
 import { downloadBlob, safeName, svgString, svgToPng } from './lib/download';
 import { ONTOLOGY } from './lib/ontology';
 import { profileOf, promptsFor } from './lib/profile';
+import { scoreOf } from './lib/score';
 import { MAX_ESSAY_CHARS } from './lib/prompt';
 import { checkQuote } from './lib/quote';
 import { SAMPLE_ESSAYS } from './lib/samples';
@@ -361,6 +362,29 @@ export default function App() {
 
           {tab === 'profile' && current && profile && (
             <div className="space-y-4">
+              {(() => {
+                const sc = scoreOf(profile);
+                return (
+                  <div data-testid="score" className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                      <p className="text-sm text-slate-600">감상 점수 (시안)</p>
+                      <p className="text-3xl font-bold text-slate-900" data-testid="score-total">
+                        {sc.total}
+                        <span className="text-base font-normal text-slate-500"> / 100점</span>
+                      </p>
+                      <p className="rounded-md bg-indigo-50 px-2.5 py-1 text-sm font-semibold text-indigo-800" data-testid="score-level">
+                        {sc.level}수준
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm text-slate-700">
+                      {sc.perLayer.map((x) => `${x.key} ${x.points}점(${x.why})`).join(' · ')}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      프로그램이 규칙으로 계산합니다(AI가 매기지 않음). 서랍마다 25점: 열지 않음 0 · 보조로만 10 · 주 문장 1개 20 · 주 문장 2개 이상 25. 수준은 20점 간격(1~5). 향유·참여는 점수에 넣지 않습니다. 배점과 수준 구분은 실제 학생 자료로 맞추기 전의 시안입니다.
+                    </p>
+                  </div>
+                );
+              })()}
               <Cabinet ref={cabinetRef} profile={profile} title={current.label} subtitle={`<${currentFilm.title}>(${currentFilm.director}, ${currentFilm.year}) 감상문 · 온톨로지 v${ONTOLOGY.version}`} />
               {profile.closedLayers.length > 0 && (
                 <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm" data-testid="next-prompts">
