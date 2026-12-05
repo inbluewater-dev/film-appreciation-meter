@@ -167,7 +167,34 @@ export default function App() {
               <input aria-label="학생 표시" value={label} maxLength={20} onChange={(e) => setLabel(e.target.value)} placeholder={nextLabel()} className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
             <label className="block">
-              <span className="text-sm text-slate-600">감상문 붙여 넣기</span>
+              <span className="text-sm text-slate-600">감상문 파일 (TXT·MD)</span>
+              <input
+                type="file"
+                aria-label="감상문 파일"
+                accept=".txt,.md,text/plain,text/markdown"
+                className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:py-1.5 file:text-sm"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  setError(null);
+                  if (!/\.(txt|md)$/i.test(f.name)) {
+                    setError('TXT·MD 파일만 읽을 수 있습니다. 한글·워드 파일은 본문을 복사해 붙여 넣으세요.');
+                    return;
+                  }
+                  try {
+                    const t = (await f.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+                    if (!t) throw new Error('empty');
+                    if (t.includes('\uFFFD')) setNotice('글자가 깨져 보이면 파일을 UTF-8로 다시 저장하거나 본문을 복사해 붙여 넣으세요.');
+                    setText(t);
+                  } catch {
+                    setError('파일에서 글을 읽지 못했습니다. 본문을 복사해 붙여 넣으세요.');
+                  }
+                }}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm text-slate-600">또는 감상문 붙여 넣기</span>
               <textarea aria-label="감상문" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="학생이 쓴 감상문을 그대로 붙여 넣으세요" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </label>
             <p className="text-xs text-slate-500">

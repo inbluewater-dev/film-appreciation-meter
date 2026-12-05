@@ -87,3 +87,10 @@ test('사람 판정 → 일치도(κ) → 두 평정자 합의 → 연구 자료
   await page.getByLabel('평정자', { exact: true }).selectOption('교사 B');
   await expect(page.getByLabel('S2 주 차원')).toHaveValue('이해');
 });
+
+test('TXT 파일로 감상문을 넣을 수 있다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('감상문 파일').setInputFiles({ name: '감상문.txt', mimeType: 'text/plain', buffer: Buffer.from('\uFEFF선이 너무 불쌍했다.\r\n영화가 재미있었다.', 'utf8') });
+  await expect(page.getByLabel('감상문', { exact: true })).toHaveValue('선이 너무 불쌍했다.\n영화가 재미있었다.');
+  await expect(page.getByText('2문장으로 나뉩니다')).toBeVisible();
+});
