@@ -8,6 +8,9 @@ test('가상 감상문 → 판정 → 프로파일 → 문장별 판정 → 판�
   await expect(page.getByTestId('criteria')).toContainText('Indicator_지각_형식요소');
   await expect(page.getByTestId('criteria')).toContainText('Purves 100');
   await expect(page.getByTestId('criteria')).toContainText('오프닝 피구 장면에서 카메라는');
+  await expect(page.getByTestId('criteria-quiz')).toContainText('Quiz_우리들_2');
+  await page.getByText('TTL 원문 보기').click();
+  await expect(page.getByTestId('ttl-raw')).toContainText('fam:Indicator_지각_형식요소 a fam:Indicator');
 
   await page.getByRole('button', { name: 'B', exact: true }).click();
   await expect(page.getByText('4문장으로 나뉩니다')).toBeVisible();
