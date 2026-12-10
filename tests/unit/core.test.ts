@@ -10,7 +10,6 @@ import { SAMPLE_ESSAYS } from '../../src/lib/samples';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { JudgeResult, tidy, type Judgement } from '../../src/lib/schema';
 import { splitSentences } from '../../src/lib/segment';
-import { layerPoints, levelOf, scoreOf } from '../../src/lib/score';
 import { exportJson, importJson, toCsv, type EssayRecord } from '../../src/lib/storage';
 
 const film = ONTOLOGY.films[0];
@@ -229,25 +228,6 @@ describe('연구 자료', () => {
     expect(lines[0]).toBe('감상문,영화,문장id,문장,AI 주 차원,AI 보조 차원,AI 지표,AI 근거 인용,인용 대조,연구자 주 차원,연구자 보조 차원');
     expect(lines[1]).toBe('학생 1,우리들,S1,재미있었다.,향유·참여,없음,,재미있었다,문장에 있음,향유·참여,없음');
     expect(lines[2]).toContain('"카메라, 가까이."');
-  });
-});
-
-describe('감상 점수(시안)', () => {
-  it('서랍마다 0/10/20/25점, 합계와 수준', () => {
-    expect(layerPoints(0, 0).points).toBe(0);
-    expect(layerPoints(0, 2).points).toBe(10);
-    expect(layerPoints(1, 3).points).toBe(20);
-    expect(layerPoints(5, 0).points).toBe(25);
-    expect([0, 19, 20, 45, 70, 80, 100].map(levelOf)).toEqual([1, 1, 2, 3, 4, 5, 5]);
-    const j = (id: string, primary: any, secondary: any = '없음') => ({ id, primary, secondary });
-    // B: 지각 주3, 평가 주1(보조 지각), 향유 보조 → 25 + 20 = 45
-    const b = scoreOf(profileOf([j('S1', '지각'), j('S2', '지각', '향유·참여'), j('S3', '지각'), j('S4', '평가', '지각')]));
-    expect(b.total).toBe(45);
-    expect(b.level).toBe(3);
-    // 향유·참여와 기타는 점수에 들어가지 않는다
-    expect(scoreOf(profileOf([j('S1', '향유·참여'), j('S2', '기타')])).total).toBe(0);
-    // C: 해석 주3 + 이해 보조 → 35
-    expect(scoreOf(profileOf([j('S1', '해석'), j('S2', '해석'), j('S3', '해석', '이해')])).total).toBe(35);
   });
 });
 

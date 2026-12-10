@@ -14,7 +14,6 @@ import { config } from './lib/config';
 import { downloadBlob, safeName, svgString, svgToPng } from './lib/download';
 import { ONTOLOGY } from './lib/ontology';
 import { profileOf, promptsFor } from './lib/profile';
-import { scoreOf } from './lib/score';
 import { MAX_ESSAY_CHARS } from './lib/prompt';
 import { loadQuiz, quizCsv, quizTotal, saveQuiz, type QuizRecord } from './lib/quiz';
 import { checkQuote } from './lib/quote';
@@ -157,7 +156,7 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[100rem] flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-4">
           <h1 className="text-xl font-bold">영화 감상 측정기</h1>
-          <p className="text-sm text-slate-600">감상문의 문장마다 지각·이해·해석·평가(네 서랍)와 향유·참여를 판정해 감상 프로파일을 그리고, 사람 판정과의 일치도를 잽니다.</p>
+          <p className="text-sm text-slate-600">자유 감상문으로 학생이 스스로 여는 서랍(지각·이해·해석·평가)을 프로파일로 그리고, 질문에 답하기로 서랍마다 점수를 냅니다. 판정은 사람 판정과 견줄 수 있습니다.</p>
         </div>
         {config.aiMode === 'mock' && <p className="bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">샘플 모드 — 실제 AI 대신 낱말 규칙으로 흉내 낸 판정을 보여 줍니다</p>}
       </header>
@@ -552,28 +551,14 @@ export default function App() {
 
               {tab === 'profile' && current && profile && (
                 <div className="space-y-4">
-                  {(() => {
-                    const sc = scoreOf(profile);
-                    return (
-                      <div data-testid="score" className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
-                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                          <p className="text-sm text-slate-600">감상 점수 (시안)</p>
-                          <p className="text-3xl font-bold text-slate-900" data-testid="score-total">
-                            {sc.total}
-                            <span className="text-base font-normal text-slate-500"> / 100점</span>
-                          </p>
-                          <p className="rounded-md bg-indigo-50 px-2.5 py-1 text-sm font-semibold text-indigo-800" data-testid="score-level">
-                            {sc.level}수준
-                          </p>
-                        </div>
-                        <p className="mt-2 text-sm text-slate-700">{sc.perLayer.map((x) => `${x.key} ${x.points}점(${x.why})`).join(' · ')}</p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          프로그램이 규칙으로 계산합니다(AI가 매기지 않음). 서랍마다 25점: 열지 않음 0 · 보조로만 10 · 주 문장 1개 20 · 주 문장 2개 이상 25. 수준은 20점 간격(1~5). 향유·참여는 점수에
-                          넣지 않습니다. 배점과 수준 구분은 실제 학생 자료로 맞추기 전의 시안입니다.
-                        </p>
-                      </div>
-                    );
-                  })()}
+                  <p className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700" data-testid="profile-note">
+                    자유 감상문은 학생이 <b>스스로 어느 서랍을 여는지</b>를 보여 줍니다. 쓰지 않은 서랍이 ‘못 하는 것’인지 ‘묻지 않아서 안 쓴 것’인지는 여기서 알 수 없으므로, 점수는 내지 않습니다.
+                    점수는{' '}
+                    <button type="button" className="font-semibold text-indigo-800 underline" onClick={() => setMode('quiz')}>
+                      질문에 답하기
+                    </button>
+                    에서 서랍마다 따로 물어 냅니다.
+                  </p>
                   <Cabinet
                     ref={cabinetRef}
                     profile={profile}
