@@ -73,6 +73,13 @@ export default function App() {
     return s;
   }, [current]);
 
+  /** 인용이 붙지 않은 문장 — 대개 어느 서랍도 열지 않은 '기타' */
+  const noQuote = useMemo(() => {
+    const js = current?.ai?.judgements ?? [];
+    const none = js.filter((j) => !j.quote);
+    return { total: none.length, etc: none.filter((j) => j.primary === '기타').length };
+  }, [current]);
+
   const setEssays = (xs: EssayRecord[]) => {
     setEssaysState(xs);
     const err = saveEssays(xs);
@@ -156,7 +163,9 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[100rem] flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-4">
           <h1 className="text-xl font-bold">영화 감상 측정기</h1>
-          <p className="text-sm text-slate-600">자유 감상문으로 학생이 스스로 여는 서랍(지각·이해·해석·평가)을 프로파일로 그리고, 질문에 답하기로 서랍마다 점수를 냅니다. 판정은 사람 판정과 견줄 수 있습니다.</p>
+          <p className="text-sm text-slate-600">
+            자유 감상문으로 학생이 스스로 여는 서랍(지각·이해·해석·평가)을 프로파일로 그리고, 질문에 답하기로 서랍마다 점수를 냅니다. 판정은 사람 판정과 견줄 수 있습니다.
+          </p>
         </div>
         {config.aiMode === 'mock' && <p className="bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">샘플 모드 — 실제 AI 대신 낱말 규칙으로 흉내 낸 판정을 보여 줍니다</p>}
       </header>
@@ -505,7 +514,14 @@ export default function App() {
                     <>
                       <p className="mt-2 text-slate-800">{current.ai.summary}</p>
                       <p className="mt-1 text-xs text-slate-500" data-testid="quote-stats">
-                        근거 인용 대조 — 문장에 있음 {quoteStats.exact} · 부분 일치 {quoteStats.partial} · 문장에 없음 {quoteStats.missing}
+                        근거 인용 대조 — 문장 {current.sentences.length}개 가운데 인용 {quoteStats.exact + quoteStats.partial + quoteStats.missing}개: 문장에 있음 {quoteStats.exact} · 부분 일치{' '}
+                        {quoteStats.partial} · 문장에 없음 {quoteStats.missing}
+                        {noQuote.total > 0 && (
+                          <span>
+                            {' '}
+                            · 인용 없는 문장 {noQuote.total}개(어느 서랍도 열지 않은 ‘기타’ {noQuote.etc}개)
+                          </span>
+                        )}
                         {current.ai.missing.length > 0 && <span className="text-amber-700"> · AI가 판정하지 않아 ‘기타’로 둔 문장: {current.ai.missing.join(', ')}</span>}
                       </p>
                     </>
