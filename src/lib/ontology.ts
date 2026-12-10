@@ -43,6 +43,17 @@ export interface PromptItem {
   targets: DimensionKey | null;
   source?: string;
 }
+/** 질문지 문항 — 서랍 하나를 겨냥하고, 채점 기준(0/1/2점)이 있으면 채점한다 */
+export interface QuizItem {
+  id: string;
+  number: number;
+  text: string;
+  targets: DimensionKey | null;
+  /** 채점 기준: [0점, 1점, 2점]. 없으면 채점하지 않는 문항(향유·참여) */
+  rubric: { rule: string; example?: string }[] | null;
+  source?: string;
+  note?: string;
+}
 export interface Film {
   id: string;
   title: string;
@@ -54,6 +65,7 @@ export interface Film {
   synopsisSource?: string;
   comment?: string;
   prompts: PromptItem[];
+  quiz: QuizItem[];
 }
 export interface Ontology {
   version: string;
@@ -118,6 +130,21 @@ export function parseOntology(text: string): Ontology {
       })
       .map((p) => ({ order: Number(val(p, FAM + 'order') ?? 0), text: val(p, FAM + 'text') ?? '', targets: keyOf(val(p, FAM + 'targets')), source: val(p, DCT + 'source') }))
       .sort((a, b) => a.order - b.order);
+    const quiz: QuizItem[] = subjectsOfType(FAM + 'QuizItem')
+      .filter((q) => val(q, FAM + 'forStimulus') === iri)
+      .map((q) => {
+        const levels = [0, 1, 2].map((n) => ({ rule: val(q, FAM + 'score' + n) ?? '', example: val(q, FAM + 'example' + n) }));
+        return {
+          id: local(q),
+          number: Number(val(q, FAM + 'number') ?? 0),
+          text: val(q, FAM + 'text') ?? '',
+          targets: keyOf(val(q, FAM + 'targets')),
+          rubric: levels.every((l) => l.rule) ? levels : null,
+          source: val(q, DCT + 'source'),
+          note: val(q, RDFS + 'comment'),
+        };
+      })
+      .sort((a, b) => a.number - b.number);
     return {
       id: local(iri),
       title: val(iri, RDFS + 'label') ?? '',
@@ -129,6 +156,7 @@ export function parseOntology(text: string): Ontology {
       synopsisSource: val(iri, DCT + 'source'),
       comment: val(iri, RDFS + 'comment'),
       prompts,
+      quiz,
     };
   });
 

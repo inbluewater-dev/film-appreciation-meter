@@ -19,7 +19,7 @@ describe('온톨로지 읽기', () => {
   it('여섯 차원을 순서대로, 네 층과 층 밖을 가려 읽는다', () => {
     expect(ONTOLOGY.dimensions.map((d) => d.key)).toEqual([...DIMENSION_KEYS]);
     expect(ONTOLOGY.dimensions.filter((d) => d.isLayer).map((d) => d.key)).toEqual(['지각', '이해', '해석', '평가']);
-    expect(ONTOLOGY.version).toBe('0.2');
+    expect(ONTOLOGY.version).toBe('0.2.1');
     expect(ONTOLOGY.tripleCount).toBeGreaterThan(350);
   });
   it('차원마다 판정 지표·예시·출처가 붙는다', () => {
@@ -72,7 +72,11 @@ describe('판정 정리', () => {
     const j = (id: string, p: Judgement['primary'], s: Judgement['secondary']): Judgement => ({ id, primary: p, secondary: s, indicator: '', quote: '', reason: '' });
     const t = tidy({ judgements: [j('S1', '이해', '이해'), j('S3', '기타', '평가')], summary: ' 요약 ' }, ss);
     expect(t.missing).toEqual(['S2']);
-    expect(t.result.judgements.map((x) => [x.id, x.primary, x.secondary])).toEqual([['S1', '이해', '없음'], ['S2', '기타', '없음'], ['S3', '기타', '없음']]);
+    expect(t.result.judgements.map((x) => [x.id, x.primary, x.secondary])).toEqual([
+      ['S1', '이해', '없음'],
+      ['S2', '기타', '없음'],
+      ['S3', '기타', '없음'],
+    ]);
     expect(t.result.summary).toBe('요약');
   });
   it('지표 이름은 온톨로지에 있는 것만 받고, 주 차원과 어긋나면 바로잡는다', () => {
@@ -113,7 +117,13 @@ describe('판정 실행', () => {
     const prompts: string[] = [];
     const res = [
       { judgements: [{ id: 'S1', primary: '향유·참여', secondary: '없음', indicator: 'Indicator_향유_공감', quote: '재미있었다', reason: '' }], summary: '' },
-      { judgements: [{ id: 'S1', primary: '향유·참여', secondary: '없음', indicator: '', quote: '재미있었다', reason: '' }, { id: 'S2', primary: '지각', secondary: '없음', indicator: '', quote: '카메라', reason: '' }], summary: '두 서랍' },
+      {
+        judgements: [
+          { id: 'S1', primary: '향유·참여', secondary: '없음', indicator: '', quote: '재미있었다', reason: '' },
+          { id: 'S2', primary: '지각', secondary: '없음', indicator: '', quote: '카메라', reason: '' },
+        ],
+        summary: '두 서랍',
+      },
     ];
     const g: GenerateFn = async ({ prompt, jsonSchema }) => {
       prompts.push(prompt);
@@ -155,12 +165,7 @@ describe('프로파일', () => {
 
 describe('일치도', () => {
   it('Cohen의 κ — 교과서 예(일치 0.7, 우연 0.5 → 0.4)', () => {
-    const pairs = [
-      ...Array(20).fill({ a: '예', b: '예' }),
-      ...Array(5).fill({ a: '예', b: '아니오' }),
-      ...Array(10).fill({ a: '아니오', b: '예' }),
-      ...Array(15).fill({ a: '아니오', b: '아니오' }),
-    ];
+    const pairs = [...Array(20).fill({ a: '예', b: '예' }), ...Array(5).fill({ a: '예', b: '아니오' }), ...Array(10).fill({ a: '아니오', b: '예' }), ...Array(15).fill({ a: '아니오', b: '아니오' })];
     const k = cohenKappa(pairs, ['예', '아니오']);
     expect(k.observed).toBeCloseTo(0.7);
     expect(k.expected).toBeCloseTo(0.5);
@@ -168,7 +173,15 @@ describe('일치도', () => {
     expect(kappaLabel(0.4)).toBe('약함');
   });
   it('모두 같으면 1, 우연 기대가 1이면 계산 불가', () => {
-    expect(cohenKappa([{ a: '이해', b: '이해' }, { a: '지각', b: '지각' }], DIMENSION_KEYS).kappa).toBe(1);
+    expect(
+      cohenKappa(
+        [
+          { a: '이해', b: '이해' },
+          { a: '지각', b: '지각' },
+        ],
+        DIMENSION_KEYS,
+      ).kappa,
+    ).toBe(1);
     expect(cohenKappa([{ a: '이해', b: '이해' }], DIMENSION_KEYS).kappa).toBeNull();
   });
   it('차원별 κ와 혼동표', () => {
@@ -235,5 +248,93 @@ describe('감상 점수(시안)', () => {
     expect(scoreOf(profileOf([j('S1', '향유·참여'), j('S2', '기타')])).total).toBe(0);
     // C: 해석 주3 + 이해 보조 → 35
     expect(scoreOf(profileOf([j('S1', '해석'), j('S2', '해석'), j('S3', '해석', '이해')])).total).toBe(35);
+  });
+});
+
+// ── 질문지(발문형) 채점 ──
+import { runQuiz, runSheet } from '../../src/lib/ai/core';
+import { buildQuizPrompt, placeReading, quizTotal, scoredItems, tidyQuiz, type QuizRecord } from '../../src/lib/quiz';
+
+describe('질문지', () => {
+  const film = ONTOLOGY.films[0];
+  it('온톨로지에서 문항 5개와 채점 기준을 읽는다 (서랍마다 하나, 향유·참여는 채점 안 함)', () => {
+    expect(film.quiz.map((q) => q.number)).toEqual([2, 3, 4, 5, 6]);
+    expect(scoredItems(film).map((q) => q.targets)).toEqual(['지각', '이해', '해석', '평가']);
+    expect(film.quiz[4].rubric).toBeNull();
+    expect(film.quiz[0].rubric![2].rule).toContain('형식 요소');
+    expect(film.quiz[0].rubric![0].example).toBeTruthy();
+  });
+  it('채점 지침에 기준과 답이 들어가고, 빈 답은 (답 없음)으로 간다', () => {
+    const p = buildQuizPrompt(film, { Quiz_우리들_3: '보라랑 친해지려고.' });
+    expect(p.startsWith('[질문지 채점]')).toBe(true);
+    expect(p).toContain('2점: 영화 내용에 맞는 까닭을');
+    expect(p).toContain('Quiz_우리들_3: 보라랑 친해지려고.');
+    expect(p).toContain('Quiz_우리들_2: (답 없음)');
+    expect(p).not.toContain('Quiz_우리들_6:');
+  });
+  it('정리: 빈 답은 AI가 뭐라 하든 0점, 빠진 문항은 표시', () => {
+    const answers = { Quiz_우리들_2: '', Quiz_우리들_3: '보라랑 친해지려고.', Quiz_우리들_4: '피구는 따돌림을 뜻한다.' };
+    const t = tidyQuiz(
+      {
+        items: [
+          { id: 'Quiz_우리들_2', score: 2, quote: 'x', reason: 'y', check: false },
+          { id: 'Quiz_우리들_3', score: 1, quote: '보라랑', reason: '사건과 잇지 않음', check: false },
+        ],
+      },
+      film,
+      answers,
+    );
+    expect(t.items.map((x) => x.score)).toEqual([0, 1, 0, 0]);
+    expect(t.missing).toEqual(['Quiz_우리들_4']);
+  });
+  it('합계: 교사가 고친 점수가 AI 점수보다 앞선다', () => {
+    const rec: QuizRecord = {
+      id: 'q1',
+      createdAt: '',
+      filmId: film.id,
+      label: '학생 1',
+      source: 'typed',
+      answers: {},
+      ai: { model: 'mock', at: '', items: scoredItems(film).map((q) => ({ id: q.id, score: 1, quote: '', reason: '', check: false })) },
+      teacher: { Quiz_우리들_2: 2 },
+    };
+    const t = quizTotal(rec, film);
+    expect(t.total).toBe(5);
+    expect(t.max).toBe(8);
+    expect(t.overridden).toBe(1);
+    expect(t.perLayer[0]).toEqual({ key: '지각', points: 2 });
+  });
+  it('활동지에서 읽은 답을 문항에 맞추고 1번은 감상문으로 돌려준다', () => {
+    const r = placeReading(
+      {
+        answers: [
+          { number: 1, text: '재미있었다.' },
+          { number: 3, text: ' 보라랑 친해지려고. ' },
+          { number: 9, text: '없는 문항' },
+        ],
+        note: '',
+      },
+      film,
+    );
+    expect(r.essay).toBe('재미있었다.');
+    expect(r.answers).toEqual({ Quiz_우리들_3: '보라랑 친해지려고.' });
+  });
+  it('실행: 형식이 틀린 답은 한 번 고쳐 받고, 사진은 그대로 넘긴다', async () => {
+    let n = 0;
+    const gen = async () => (++n === 1 ? '엉뚱한 답' : JSON.stringify({ items: [{ id: 'Quiz_우리들_3', score: 2, quote: '보라', reason: 'r', check: false }] }));
+    const r = await runQuiz(gen, { film, answers: { Quiz_우리들_3: '보라네와 친해지려고 선을 멀리했다.' }, model: 'gemini-3.5-flash-lite' });
+    expect(n).toBe(2);
+    expect(r.items.find((x) => x.id === 'Quiz_우리들_3')!.score).toBe(2);
+    let seen = 0;
+    const s = await runSheet(
+      async (i) => {
+        seen = i.images?.length ?? 0;
+        return JSON.stringify({ answers: [{ number: 2, text: '선을 찍는다' }], note: '흐림' });
+      },
+      { film, images: [{ mimeType: 'image/jpeg', data: 'AAAA' }], model: 'gemini-3.5-flash-lite' },
+    );
+    expect(seen).toBe(1);
+    expect(s.answers.Quiz_우리들_2).toBe('선을 찍는다');
+    expect(s.note).toBe('흐림');
   });
 });

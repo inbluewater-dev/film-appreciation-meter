@@ -26,9 +26,10 @@ function firebaseApp(): FirebaseApp {
   return app;
 }
 
-export const geminiGenerate: GenerateFn = async ({ model, prompt, jsonSchema }) => {
+export const geminiGenerate: GenerateFn = async ({ model, prompt, jsonSchema, images }) => {
   const ai = getAI(firebaseApp(), { backend: new GoogleAIBackend() });
   const m = getGenerativeModel(ai, { model, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: jsonSchema, temperature: 0.2 } });
-  const res = await m.generateContent(prompt);
+  // 활동지 사진이 있으면 글과 함께 보낸다
+  const res = await m.generateContent(images?.length ? [prompt, ...images.map((im) => ({ inlineData: { mimeType: im.mimeType, data: im.data } }))] : prompt);
   return res.response.text();
 };

@@ -26,8 +26,33 @@ export function mockJudge(id: string, text: string): Judgement {
   };
 }
 
+/** 샘플 채점: 길이와 낱말로 흉내 낸다(실제 채점이 아님) */
+function mockQuiz(prompt: string): string {
+  const body = prompt.slice(prompt.lastIndexOf('[답]') + '[답]'.length);
+  const items = [...body.matchAll(/^(Quiz_\S+): (.*)$/gm)].map((m) => {
+    const a = m[2].trim();
+    const empty = a === '(답 없음)';
+    const score = empty ? 0 : /(때문|그래서|가까이|화면 밖|근거|장면에서)/.test(a) && a.length >= 25 ? 2 : a.length >= 6 ? 1 : 0;
+    return { id: m[1], score, quote: empty ? '' : a.slice(0, Math.min(12, a.length)), reason: `(샘플 채점 — 실제 AI 아님) ${score}점 기준에 해당`, check: false };
+  });
+  return JSON.stringify({ items });
+}
+const mockSheet = () =>
+  JSON.stringify({
+    answers: [
+      { number: 2, text: '(샘플) 카메라가 선의 얼굴만 가까이에서 찍기 때문에 선의 마음이 보인다.' },
+      { number: 3, text: '(샘플) 보라랑 친해지려고.' },
+      { number: 4, text: '' },
+      { number: 5, text: '별 4개. (샘플) 재미있었다.' },
+      { number: 6, text: '(샘플) 나라면 먼저 말을 걸었을 것이다.' },
+    ],
+    note: '샘플 모드에서는 사진을 읽지 않고 정해진 글을 돌려줍니다.',
+  });
+
 export const mockGenerate: GenerateFn = async ({ prompt }) => {
   await new Promise((r) => setTimeout(r, 500));
+  if (prompt.startsWith('[질문지 채점]')) return mockQuiz(prompt);
+  if (prompt.startsWith('[활동지 읽기]')) return mockSheet();
   const body = prompt.slice(prompt.lastIndexOf('[감상문]') + '[감상문]'.length);
   const judgements = [...body.matchAll(/^(S\d+): (.*)$/gm)].map((m) => mockJudge(m[1], m[2]));
   const opened = [...new Set(judgements.map((j) => j.primary).filter((k) => k !== '기타'))];

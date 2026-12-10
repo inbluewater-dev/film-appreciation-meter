@@ -28,8 +28,8 @@
 <http://example.org/film-appreciation> a owl:Ontology ;
     rdfs:label "영화 감상 능력 측정 온톨로지 (뼈대 초안)"@ko ;
     dcterms:created "2026-11-02"^^xsd:date ;
-    dcterms:modified "2026-11-10"^^xsd:date ;
-    owl:versionInfo "0.2" ;
+    dcterms:modified "2026-12-10"^^xsd:date ;
+    owl:versionInfo "0.2.1" ;
     rdfs:comment "학생 감상문의 문장마다 어느 감상 차원(서랍)을 열었는지 판정하기 위한 온톨로지. 본보기: Purves & Rippere(1968), PISA 2018 채점 지침의 꼴."@ko .
 
 ########## 1. 클래스 ##########
@@ -169,6 +169,62 @@ fam:Prompt_우리들_6 a fam:Prompt ; fam:order 6 ; fam:forStimulus fam:Film_우
     dcterms:source "영화와 삶 p.106 여기서 잠깐!, p.107 비평문" .
 fam:Prompt_우리들_7 a fam:Prompt ; fam:order 7 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Enjoyment ;
     fam:text "되돌려 보고 싶은 장면에서 선이나 지아라면 어떻게 했을까요?" ; dcterms:source "영화와 삶 p.169 ⑥" .
+
+########## 5-1. 질문지 문항과 채점 기준 (시안, 2026-12-10) ##########
+# 서랍마다 문항 하나, 답을 0/1/2점으로 채점한다(PISA 채점 지침의 '완전 점수·부분 점수·0점 + 예시 응답' 꼴).
+# 문항은 위 발문 초안에서 가져와 학생용으로 다듬었다. 채점 기준과 예시 답은 검증하지 않은 시안이다(예시 답은 설계용으로 새로 쓴 문장).
+
+fam:QuizItem a owl:Class ; rdfs:label "질문지 문항"@ko ;
+    rdfs:comment "서랍 하나를 겨냥한 문항과 0/1/2점 채점 기준. 자유 감상문이 '스스로 연 서랍'을 본다면, 질문지는 '물었을 때 할 수 있는가'를 본다."@ko .
+fam:number a owl:DatatypeProperty ; rdfs:label "문항 번호"@ko .
+fam:fromPrompt a owl:ObjectProperty ; rdfs:label "바탕이 된 발문"@ko ; rdfs:range fam:Prompt .
+fam:score2 a owl:DatatypeProperty ; rdfs:label "2점 기준"@ko .
+fam:score1 a owl:DatatypeProperty ; rdfs:label "1점 기준"@ko .
+fam:score0 a owl:DatatypeProperty ; rdfs:label "0점 기준"@ko .
+fam:example2 a owl:DatatypeProperty ; rdfs:label "2점 예시 답"@ko .
+fam:example1 a owl:DatatypeProperty ; rdfs:label "1점 예시 답"@ko .
+fam:example0 a owl:DatatypeProperty ; rdfs:label "0점 예시 답"@ko .
+
+fam:Quiz_우리들_2 a fam:QuizItem ; fam:number 2 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Perception ; fam:fromPrompt fam:Prompt_우리들_5 ;
+    fam:text "영화의 첫 장면(피구 편 가르기)에서 카메라는 누구를 어떻게 보여 주나요? 화면과 소리에서 알아챈 것을 써 보세요." ;
+    fam:score2 "누구를 어떻게 보여 주는지를 카메라 거리, 화면에 잡히는 범위, 소리 같은 형식 요소로 구체적으로 짚는다." ;
+    fam:example2 "다른 아이들은 거의 안 보이고 카메라가 선의 얼굴만 가까이에서 오래 찍는다. 이름을 부르는 목소리는 화면 밖에서 들린다." ;
+    fam:score1 "형식 요소를 말하지만 막연하다." ;
+    fam:example1 "선을 계속 찍는다." ;
+    fam:score0 "장면의 내용이나 느낌만 쓴다. 답이 없다." ;
+    fam:example0 "선이 끝까지 안 뽑힌다." ;
+    dcterms:source "새로 씀. 근거: 영화와 삶 p.167 [그림 Ⅲ-3], p.106 한 줄 평" .
+fam:Quiz_우리들_3 a fam:QuizItem ; fam:number 3 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Comprehension ; fam:fromPrompt fam:Prompt_우리들_3 ;
+    fam:text "지아는 왜 선을 멀리하게 되었을까요? 영화에서 일어난 일을 들어 설명해 보세요." ;
+    fam:score2 "영화 내용에 맞는 까닭을 영화 속 사건과 이어서 설명한다." ;
+    fam:example2 "개학하고 보니 선이 반에서 따돌림을 받고 있었다. 지아는 보라네 무리와 친해지고 싶었는데 선과 가까우면 그럴 수 없어서 멀리했다." ;
+    fam:score1 "까닭은 맞지만 사건과 잇지 않고 짧게만 쓴다." ;
+    fam:example1 "보라랑 친해지려고." ;
+    fam:score0 "영화 내용과 분명히 다르다. 까닭 없이 인물을 판단만 한다. 답이 없다." ;
+    fam:example0 "지아가 나쁜 아이라서." ;
+    dcterms:source "영화와 삶 p.169 ③" .
+fam:Quiz_우리들_4 a fam:QuizItem ; fam:number 4 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Interpretation ; fam:fromPrompt fam:Prompt_우리들_4 ;
+    fam:text "봉숭아 물, 실 팔찌, 피구 가운데 하나를 골라, 영화에서 어떤 의미가 있는지 써 보세요. 그렇게 생각한 까닭(장면)도 함께 써 보세요." ;
+    fam:score2 "화면에 그대로 나오지 않는 의미를 말하고, 그렇게 본 까닭을 영화 속 장면으로 댄다." ;
+    fam:example2 "피구는 아이들 사이의 따돌림을 뜻한다. 편을 가를 때 끝까지 안 뽑히는 아이가 생기고, 금을 밟았다고 여럿이 한 명을 몰아붙이기 때문이다." ;
+    fam:score1 "의미는 말하지만 까닭(장면)이 없다." ;
+    fam:example1 "봉숭아 물은 우정을 뜻하는 것 같다." ;
+    fam:score0 "보이는 것만 쓴다. 답이 없다." ;
+    fam:example0 "아이들이 피구를 한다." ;
+    dcterms:source "영화와 삶 p.169 ④ ('각각'을 '하나를 골라'로 줄이고 까닭을 쓰게 함)" .
+fam:Quiz_우리들_5 a fam:QuizItem ; fam:number 5 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Evaluation ; fam:fromPrompt fam:Prompt_우리들_6 ;
+    fam:text "이 영화에 별점(5개 만점)을 주고, 그 까닭을 영화 속 근거를 들어 써 보세요." ;
+    fam:score2 "무엇을 보고 판단했는지(기준)와 영화 속 근거를 둘 다 쓴다. 별점이 높든 낮든 상관없다." ;
+    fam:example2 "별 4개. 좋은 영화는 인물의 마음이 진짜처럼 느껴져야 한다고 생각한다. 아이들이 대사를 외운 것 같지 않고 실제로 싸우는 것처럼 말해서 믿어졌다." ;
+    fam:score1 "기준이나 근거 가운데 하나만 있다." ;
+    fam:example1 "별 4개. 아이들 연기가 자연스러웠다." ;
+    fam:score0 "좋고 싫음만 쓴다. 별점만 있다. 답이 없다." ;
+    fam:example0 "재미있었다." ;
+    dcterms:source "영화와 삶 p.106 여기서 잠깐!, p.107 비평문" .
+fam:Quiz_우리들_6 a fam:QuizItem ; fam:number 6 ; fam:forStimulus fam:Film_우리들 ; fam:targets fam:Enjoyment ; fam:fromPrompt fam:Prompt_우리들_7 ;
+    fam:text "되돌려 보고 싶은 장면을 하나 고르고, 내가 선이나 지아라면 어떻게 했을지 써 보세요." ;
+    rdfs:comment "향유·참여는 서랍이 아니므로 채점하지 않는다(읽기만 한다)."@ko ;
+    dcterms:source "영화와 삶 p.169 ⑥ ('장면을 하나 고르고'를 덧붙임)" .
 
 ########## 6. 판정 지표 (영화 <우리들> 예시) ##########
 
