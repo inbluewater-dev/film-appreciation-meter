@@ -30,8 +30,8 @@ const TABS: { id: Tab; label: string; needsEssay: boolean }[] = [
   { id: 'agreement', label: '일치도', needsEssay: true },
   { id: 'criteria', label: '판정 기준(온톨로지)', needsEssay: false },
 ];
-const primary = 'rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50';
-const secondary = 'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50';
+const primary = 'rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50';
+const secondary = 'rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50';
 
 async function generator(): Promise<GenerateFn> {
   if (config.aiMode !== 'gemini') return mockGenerate;
@@ -159,21 +159,31 @@ export default function App() {
 
   const len = text.length;
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[100rem] flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-4">
-          <h1 className="text-xl font-bold">영화 감상 측정기</h1>
-          <p className="text-sm text-slate-600">
-            자유 감상문으로 학생이 스스로 여는 서랍(지각·이해·해석·평가)을 프로파일로 그리고, 질문에 답하기로 서랍마다 점수를 냅니다. 판정은 사람 판정과 견줄 수 있습니다.
+    <div className="min-h-screen bg-stone-100 text-slate-900">
+      <header className="bg-slate-950 text-white">
+        <div className="perfs" aria-hidden="true" />
+        <div className="mx-auto max-w-[100rem] px-4 py-6 sm:py-8">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">영화 감상 측정기</h1>
+          <p className="mt-2 max-w-3xl text-sm text-slate-300 sm:text-base">
+            학생이 영화를 어떻게 보았는지 감상문과 질문으로 살펴봅니다. 스스로 여는 서랍은 프로파일로, 물었을 때 할 수 있는 것은 점수로 보여 줍니다.
           </p>
+          <ol className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="쓰는 순서">
+            {['영화 고르기', '감상문 넣기 또는 질문에 답하기', '프로파일과 점수 읽기', '사람 판정과 견주기'].map((t, n) => (
+              <li key={t} className="flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5">
+                <span className="font-mono text-xs text-amber-300">S#{n + 1}</span>
+                <span className="text-slate-100">{t}</span>
+              </li>
+            ))}
+          </ol>
         </div>
+        <div className="perfs" aria-hidden="true" />
         {config.aiMode === 'mock' && <p className="bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">샘플 모드 — 실제 AI 대신 낱말 규칙으로 흉내 낸 판정을 보여 줍니다</p>}
       </header>
 
       <main className="mx-auto grid max-w-[100rem] gap-6 px-4 py-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <aside className="space-y-5">
-          <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="font-semibold">1. 영화</h2>
+          <section className="space-y-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-bold tracking-tight">1. 영화</h2>
             <select aria-label="영화" value={film.id} onChange={(e) => setFilmId(e.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
               {ONTOLOGY.films.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -186,7 +196,7 @@ export default function App() {
             </p>
           </section>
 
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-white p-1 text-sm" role="tablist" aria-label="재는 방법">
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-stone-200 bg-white p-1 text-sm shadow-sm" role="tablist" aria-label="재는 방법">
             {(
               [
                 ['essay', '자유 감상문'],
@@ -199,7 +209,7 @@ export default function App() {
                 role="tab"
                 aria-selected={mode === id}
                 onClick={() => setMode(id)}
-                className={`rounded-md px-2 py-2 ${mode === id ? 'bg-slate-900 font-semibold text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                className={`rounded-full px-2 py-2 ${mode === id ? 'bg-slate-900 font-semibold text-white' : 'text-slate-700 hover:bg-slate-100'}`}
               >
                 {name}
               </button>
@@ -228,8 +238,8 @@ export default function App() {
           )}
 
           {mode === 'essay' && (
-            <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="font-semibold">2. 감상문</h2>
+            <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <h2 className="text-base font-bold tracking-tight">2. 감상문</h2>
               <label className="block">
                 <span className="text-sm text-slate-600">학생 표시 (이름 대신)</span>
                 <input
@@ -339,8 +349,8 @@ export default function App() {
           )}
 
           {quizzes.length > 0 && (
-            <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="font-semibold">
+            <section className="space-y-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <h2 className="text-base font-bold tracking-tight">
                 저장된 질문지 ({quizzes.length}) <span className="text-xs font-normal text-slate-500">이 브라우저</span>
               </h2>
               <ul className="space-y-1.5 text-sm" aria-label="저장된 질문지">
@@ -391,8 +401,8 @@ export default function App() {
           )}
 
           {essays.length > 0 && (
-            <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="font-semibold">
+            <section className="space-y-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <h2 className="text-base font-bold tracking-tight">
                 저장된 감상문 ({essays.length}) <span className="text-xs font-normal text-slate-500">이 브라우저</span>
               </h2>
               <ul className="space-y-1.5 text-sm" aria-label="저장된 감상문">
@@ -437,8 +447,8 @@ export default function App() {
             </section>
           )}
 
-          <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="font-semibold">연구 자료</h2>
+          <section className="space-y-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-bold tracking-tight">연구 자료</h2>
             <p className="text-xs text-slate-500">다른 평정자에게 파일을 보내 판정을 받은 뒤 다시 가져오면, 사람 판정이 평정자별로 합쳐집니다.</p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -496,7 +506,7 @@ export default function App() {
                 }
               />
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500" data-testid="quiz-empty">
+              <div className="viewfinder rounded-2xl border border-stone-200 bg-white px-10 py-20 text-center text-slate-500 shadow-sm" data-testid="quiz-empty">
                 <p>왼쪽에서 질문에 하나씩 답하거나, 손으로 쓴 활동지 사진을 올린 뒤 ‘채점하기’를 누르세요.</p>
                 <p className="mt-1 text-sm">결과: 지각·이해·해석·평가 서랍마다 0·1·2점(합계 8점), 답에서 인용한 근거와 까닭. 채점 기준은 온톨로지에 적어 둔 시안입니다.</p>
               </div>
@@ -504,28 +514,31 @@ export default function App() {
           ) : (
             <>
               {current && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4">
-                  <h2 className="text-lg font-bold">{current.label}</h2>
-                  <p className="text-xs text-slate-500">
-                    &lt;{currentFilm.title}&gt; · 문장 {current.sentences.length}개 · {current.ai ? `판정 ${current.ai.model === 'mock' ? '샘플' : current.ai.model}` : '판정 없음'} ·{' '}
-                    {new Date(current.createdAt).toLocaleString('ko-KR')}
-                  </p>
-                  {current.ai && (
-                    <>
-                      <p className="mt-2 text-slate-800">{current.ai.summary}</p>
-                      <p className="mt-1 text-xs text-slate-500" data-testid="quote-stats">
-                        근거 인용 대조 — 문장 {current.sentences.length}개 가운데 인용 {quoteStats.exact + quoteStats.partial + quoteStats.missing}개: 문장에 있음 {quoteStats.exact} · 부분 일치{' '}
-                        {quoteStats.partial} · 문장에 없음 {quoteStats.missing}
-                        {noQuote.total > 0 && (
-                          <span>
-                            {' '}
-                            · 인용 없는 문장 {noQuote.total}개(어느 서랍도 열지 않은 ‘기타’ {noQuote.etc}개)
-                          </span>
-                        )}
-                        {current.ai.missing.length > 0 && <span className="text-amber-700"> · AI가 판정하지 않아 ‘기타’로 둔 문장: {current.ai.missing.join(', ')}</span>}
-                      </p>
-                    </>
-                  )}
+                <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                  <div className="slate-stripes" aria-hidden="true" />
+                  <div className="p-5">
+                    <h2 className="text-xl font-bold tracking-tight">{current.label}</h2>
+                    <p className="text-xs text-slate-500">
+                      &lt;{currentFilm.title}&gt; · 문장 {current.sentences.length}개 · {current.ai ? `판정 ${current.ai.model === 'mock' ? '샘플' : current.ai.model}` : '판정 없음'} ·{' '}
+                      {new Date(current.createdAt).toLocaleString('ko-KR')}
+                    </p>
+                    {current.ai && (
+                      <>
+                        <p className="mt-2 text-slate-800">{current.ai.summary}</p>
+                        <p className="mt-3 rounded-xl bg-stone-100 px-3 py-2 text-sm text-slate-700" data-testid="quote-stats">
+                          근거 인용 대조 — 문장 {current.sentences.length}개 가운데 인용 {quoteStats.exact + quoteStats.partial + quoteStats.missing}개: 문장에 있음 {quoteStats.exact} · 부분 일치{' '}
+                          {quoteStats.partial} · 문장에 없음 {quoteStats.missing}
+                          {noQuote.total > 0 && (
+                            <span>
+                              {' '}
+                              · 인용 없는 문장 {noQuote.total}개(어느 서랍도 열지 않은 ‘기타’ {noQuote.etc}개)
+                            </span>
+                          )}
+                          {current.ai.missing.length > 0 && <span className="text-amber-700"> · AI가 판정하지 않아 ‘기타’로 둔 문장: {current.ai.missing.join(', ')}</span>}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -538,7 +551,7 @@ export default function App() {
                       role="tab"
                       aria-selected={tab === t.id}
                       onClick={() => setTab(t.id)}
-                      className={`rounded-md px-3 py-1.5 text-sm ${tab === t.id ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white hover:bg-slate-100'}`}
+                      className={`rounded-full px-4 py-1.5 text-sm ${tab === t.id ? 'bg-slate-900 font-semibold text-white' : 'border border-slate-300 bg-white hover:bg-slate-100'}`}
                     >
                       {t.label}
                     </button>
@@ -557,7 +570,7 @@ export default function App() {
               </div>
 
               {!current && tab !== 'criteria' && (
-                <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+                <div className="viewfinder rounded-2xl border border-stone-200 bg-white px-10 py-20 text-center text-slate-500 shadow-sm">
                   <p>왼쪽에 감상문을 넣고 ‘판정하기’를 누르세요. 가상 감상문 A~D로 바로 시험할 수 있습니다.</p>
                   <p className="mt-1 text-sm">
                     결과: 감상 프로파일(네 서랍과 향유·참여), 문장별 판정과 근거, 사람 판정과의 일치도(Cohen’s κ). 판정 기준은 ‘판정 기준(온톨로지)’ 탭에서 볼 수 있습니다.
@@ -582,7 +595,7 @@ export default function App() {
                     subtitle={`<${currentFilm.title}>(${currentFilm.director}, ${currentFilm.year}) 감상문 · 온톨로지 v${ONTOLOGY.version}`}
                   />
                   {profile.closedLayers.length > 0 && (
-                    <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm" data-testid="next-prompts">
+                    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm text-sm" data-testid="next-prompts">
                       <h3 className="font-semibold">열지 않은 서랍을 여는 발문</h3>
                       <p className="text-xs text-slate-500">온톨로지에 적어 둔 발문 가운데, 이 감상문이 열지 않은 서랍을 겨냥한 것입니다(AI가 만든 것이 아님).</p>
                       <ul className="mt-2 space-y-1.5">
@@ -599,22 +612,22 @@ export default function App() {
                 </div>
               )}
               {tab === 'sentences' && current?.ai && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                   <SentenceTable sentences={current.sentences} judgements={current.ai.judgements} />
                 </div>
               )}
               {tab === 'rate' && current && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                   <RatingTable sentences={current.sentences} ai={current.ai?.judgements} raters={raters} rater={rater} onRater={setRater} ratings={current.ratings[rater] ?? {}} onRate={rate} />
                 </div>
               )}
               {tab === 'agreement' && current && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                   <AgreementView essays={essays} current={current} />
                 </div>
               )}
               {tab === 'criteria' && (
-                <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                   <CriteriaView film={currentFilm} />
                 </div>
               )}

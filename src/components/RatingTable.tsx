@@ -42,7 +42,15 @@ export function RatingTable({ sentences, ai, raters, rater, onRater, ratings, on
         <div className="flex items-end gap-1">
           <label className="block">
             <span className="text-xs text-slate-600">평정자 더하기</span>
-            <input aria-label="새 평정자 이름" value={newName} maxLength={20} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="예: 교사 B" className="mt-1 block w-32 rounded-md border border-slate-300 px-2 py-1.5" />
+            <input
+              aria-label="새 평정자 이름"
+              value={newName}
+              maxLength={20}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && add()}
+              placeholder="예: 교사 B"
+              className="mt-1 block w-32 rounded-md border border-slate-300 px-2 py-1.5"
+            />
           </label>
           <button type="button" className="rounded-md border border-slate-300 px-2 py-1.5 hover:bg-slate-100" onClick={add}>
             더하기
@@ -78,7 +86,9 @@ export function RatingTable({ sentences, ai, raters, rater, onRater, ratings, on
                     <select
                       aria-label={`${s.id} 주 차원`}
                       value={r?.primary ?? ''}
-                      onChange={(e) => onRate(s.id, e.target.value ? { primary: e.target.value as DimensionKey, secondary: r?.secondary === e.target.value ? '없음' : (r?.secondary ?? '없음') } : null)}
+                      onChange={(e) =>
+                        onRate(s.id, e.target.value ? { primary: e.target.value as DimensionKey, secondary: r?.secondary === e.target.value ? '없음' : (r?.secondary ?? '없음') } : null)
+                      }
                       className="w-full rounded-md border border-slate-300 bg-white px-1.5 py-1"
                     >
                       <option value="">—</option>

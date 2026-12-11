@@ -134,7 +134,9 @@ export function AgreementView({ essays, current }: { essays: EssayRecord[]; curr
           </div>
 
           <div>
-            <h3 className="mb-2 font-semibold">혼동표 (행 = {a}, 열 = {bb})</h3>
+            <h3 className="mb-2 font-semibold">
+              혼동표 (행 = {a}, 열 = {bb})
+            </h3>
             <div className="overflow-x-auto">
               <table className="border-collapse text-center text-xs" data-testid="matrix">
                 <thead>

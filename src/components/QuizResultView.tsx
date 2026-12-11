@@ -22,31 +22,34 @@ export function QuizResultView({ rec, film, onTeacher }: { rec: QuizRecord; film
   const t = quizTotal(rec, film);
   return (
     <div className="space-y-4" data-testid="quiz-result">
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-lg font-bold">{rec.label}</h2>
-        <p className="text-xs text-slate-500">
-          &lt;{film.title}&gt; · 질문지 {rec.source === 'sheet' ? '(활동지 사진에서 읽음)' : '(직접 입력)'} · {rec.ai ? `채점 ${rec.ai.model === 'mock' ? '샘플' : rec.ai.model}` : '채점 없음'} ·{' '}
-          {new Date(rec.createdAt).toLocaleString('ko-KR')}
-        </p>
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <p className="text-sm text-slate-600">질문지 점수 (시안)</p>
-          <p className="text-3xl font-bold text-slate-900" data-testid="quiz-total">
-            {t.total}
-            <span className="text-base font-normal text-slate-500"> / {t.max}점</span>
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="slate-stripes" aria-hidden="true" />
+        <div className="p-5">
+          <h2 className="text-xl font-bold tracking-tight">{rec.label}</h2>
+          <p className="text-xs text-slate-500">
+            &lt;{film.title}&gt; · 질문지 {rec.source === 'sheet' ? '(활동지 사진에서 읽음)' : '(직접 입력)'} · {rec.ai ? `채점 ${rec.ai.model === 'mock' ? '샘플' : rec.ai.model}` : '채점 없음'} ·{' '}
+            {new Date(rec.createdAt).toLocaleString('ko-KR')}
           </p>
-          <p className="flex flex-wrap gap-2 text-sm">
-            {t.perLayer.map((x) => (
-              <span key={x.key} className="inline-flex items-center gap-1">
-                <DimChip k={x.key} />
-                <span className="font-semibold">{x.points ?? '-'}</span>
-              </span>
-            ))}
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="text-sm text-slate-600">질문지 점수 (시안)</p>
+            <p className="text-3xl font-bold text-slate-900" data-testid="quiz-total">
+              {t.total}
+              <span className="text-base font-normal text-slate-500"> / {t.max}점</span>
+            </p>
+            <p className="flex flex-wrap gap-2 text-sm">
+              {t.perLayer.map((x) => (
+                <span key={x.key} className="inline-flex items-center gap-1">
+                  <DimChip k={x.key} />
+                  <span className="font-semibold">{x.points ?? '-'}</span>
+                </span>
+              ))}
+            </p>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            서랍마다 문항 하나를 0·1·2점으로 채점합니다(채점 기준은 온톨로지에 적어 둔 것). 점수는 AI의 초안이며 교사가 고칠 수 있습니다{t.overridden ? ` · 교사가 고친 문항 ${t.overridden}개` : ''}.
+            향유·참여 문항은 채점하지 않습니다. 문항이 서랍마다 하나뿐이고 기준을 검증하지 않은 시안입니다.
           </p>
         </div>
-        <p className="mt-2 text-xs text-slate-500">
-          서랍마다 문항 하나를 0·1·2점으로 채점합니다(채점 기준은 온톨로지에 적어 둔 것). 점수는 AI의 초안이며 교사가 고칠 수 있습니다{t.overridden ? ` · 교사가 고친 문항 ${t.overridden}개` : ''}.
-          향유·참여 문항은 채점하지 않습니다. 문항이 서랍마다 하나뿐이고 기준을 검증하지 않은 시안입니다.
-        </p>
       </div>
 
       {film.quiz.map((q) => {
@@ -56,7 +59,7 @@ export function QuizResultView({ rec, film, onTeacher }: { rec: QuizRecord; film
         const qs = quoteStatusOf(rec, q.id);
         const teacher = rec.teacher?.[q.id];
         return (
-          <article key={q.id} className="rounded-lg border border-slate-200 bg-white p-4 text-sm" data-testid={`quiz-item-${q.number}`}>
+          <article key={q.id} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm text-sm" data-testid={`quiz-item-${q.number}`}>
             <div className="flex flex-wrap items-start gap-2">
               {q.targets && <DimChip k={q.targets} />}
               <h3 className="min-w-0 flex-1 font-semibold">

@@ -40,5 +40,11 @@ export async function svgToPng(svg: SVGSVGElement, scale = 2): Promise<Blob> {
 }
 
 export function safeName(s: string) {
-  return s.replace(/[\\/:*?"<>|\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '감상프로파일';
+  return (
+    s
+      .replace(/[\\/:*?"<>|\n\r\t]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 60) || '감상프로파일'
+  );
 }

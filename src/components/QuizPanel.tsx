@@ -6,8 +6,8 @@ import { prepareImage, toPart } from '../lib/image';
 import type { Film } from '../lib/ontology';
 import { MAX_ANSWER_CHARS, type QuizRecord } from '../lib/quiz';
 
-const primary = 'rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50';
-const secondary = 'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50';
+const primary = 'rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50';
+const secondary = 'rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50';
 const MAX_IMAGES = 4;
 
 interface Props {
@@ -111,8 +111,8 @@ export function QuizPanel({ film, model, generator, defaultLabel, onScored, onEs
 
   const q = items[i];
   return (
-    <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="quiz-panel">
-      <h2 className="font-semibold">2. 질문에 답하기</h2>
+    <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm" data-testid="quiz-panel">
+      <h2 className="text-base font-bold tracking-tight">2. 질문에 답하기</h2>
       <label className="block">
         <span className="text-sm text-slate-600">학생 표시 (이름 대신)</span>
         <input

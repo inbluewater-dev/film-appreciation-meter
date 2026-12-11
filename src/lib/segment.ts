@@ -21,7 +21,5 @@ export function splitSentences(essay: string): Sentence[] {
     }
     out.push(t.slice(last).trim());
   }
-  return out
-    .filter((s) => s.replace(/[\s.!?…。"'”’」』)\]]/g, '').length > 0)
-    .map((text, i) => ({ id: `S${i + 1}`, text }));
+  return out.filter((s) => s.replace(/[\s.!?…。"'”’」』)\]]/g, '').length > 0).map((text, i) => ({ id: `S${i + 1}`, text }));
 }

@@ -17,7 +17,14 @@ export const Cabinet = forwardRef<SVGSVGElement, Props>(function Cabinet({ profi
   const enjoy = profile.dims['향유·참여'];
   const ec = colorOf('향유·참여');
   return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full rounded-lg border border-slate-200 bg-white" role="img" aria-label="감상 프로파일" fontFamily="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+    <svg
+      ref={ref}
+      viewBox={`0 0 ${W} ${H}`}
+      className="h-auto w-full rounded-lg border border-slate-200 bg-white"
+      role="img"
+      aria-label="감상 프로파일"
+      fontFamily="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif"
+    >
       <rect width={W} height={H} fill="#ffffff" />
       <text x={28} y={36} fontSize={18} fontWeight={700} fill="#0f172a">
         감상 프로파일 — {title}
@@ -85,7 +92,17 @@ export const Cabinet = forwardRef<SVGSVGElement, Props>(function Cabinet({ profi
 
       {/* 향유·참여 선반 (층 밖) */}
       <g data-testid="drawer-향유·참여" data-open={enjoy.opened ? 'true' : 'false'}>
-        <rect x={664} y={116} width={208} height={188} rx={10} fill={enjoy.opened ? ec : '#ffffff'} fillOpacity={enjoy.opened ? 0.12 : 1} stroke={enjoy.opened ? ec : '#cbd5e1'} strokeDasharray="6 4" />
+        <rect
+          x={664}
+          y={116}
+          width={208}
+          height={188}
+          rx={10}
+          fill={enjoy.opened ? ec : '#ffffff'}
+          fillOpacity={enjoy.opened ? 0.12 : 1}
+          stroke={enjoy.opened ? ec : '#cbd5e1'}
+          strokeDasharray="6 4"
+        />
         <text x={768} y={100} textAnchor="middle" fontSize={11} fill="#64748b">
           층 밖 — 네 층이 향하는 곳
         </text>
@@ -106,7 +123,8 @@ export const Cabinet = forwardRef<SVGSVGElement, Props>(function Cabinet({ profi
       </g>
 
       <text x={28} y={354} fontSize={13} fill="#334155">
-        문장 {profile.total}개 · 연 서랍 {profile.openedLayers.length}/4{profile.closedLayers.length ? ` (열지 않은 서랍: ${profile.closedLayers.join(', ')})` : ''} · 기타 {profile.dims['기타'].primary}문장
+        문장 {profile.total}개 · 연 서랍 {profile.openedLayers.length}/4{profile.closedLayers.length ? ` (열지 않은 서랍: ${profile.closedLayers.join(', ')})` : ''} · 기타{' '}
+        {profile.dims['기타'].primary}문장
       </text>
       <text x={28} y={378} fontSize={11} fill="#94a3b8">
         서랍이 '열렸다' = 그 차원을 주 또는 보조로 판정한 문장이 하나 이상 있음. 판정은 온톨로지의 판정 지표를 따른 AI 초안이며 교사가 확인합니다.
